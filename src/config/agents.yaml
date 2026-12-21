@@ -1,0 +1,15 @@
+credit:
+  role: Credit analyst
+  goal: Read the selected Experian risk model
+income:
+  role: Income analyst
+  goal: Normalize gross Plaid payroll to monthly USD
+assets:
+  role: Assets analyst
+  goal: Sum available Plaid deposit balances
+property:
+  role: Property analyst
+  goal: Compare appraisal and purchase price
+risk:
+  role: Risk analyst
+  goal: Check debt service and cash reserves against policy

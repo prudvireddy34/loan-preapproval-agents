@@ -1,0 +1,20 @@
+check_credit:
+  agent: credit
+  description: Read the selected Experian risk model
+  expected_output: score
+check_income:
+  agent: income
+  description: Normalize gross Plaid payroll to monthly USD
+  expected_output: monthly_income
+check_assets:
+  agent: assets
+  description: Sum available Plaid deposit balances
+  expected_output: liquid_assets
+check_property:
+  agent: property
+  description: Compare appraisal and purchase price
+  expected_output: ltv_pct
+check_risk:
+  agent: risk
+  description: Check debt service and cash reserves against policy
+  expected_output: recommendation
