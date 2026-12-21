@@ -13,29 +13,74 @@ output{font-weight:bold}h2{margin:10px 0;font:32px Georgia}
 article{border-top:1px solid #ffffff38;padding:14px 0}
 em{color:#c4f39d;font-style:normal}button{border:1px solid #bdd1c9;background:white;color:inherit;padding:9px 16px;border-radius:24px;cursor:pointer}
 footer{font-size:14px}@media(max-width:720px){main{grid-template-columns:1fr}section{padding:18px}}
+a{color:#126651;font-weight:600}
+input[type=number]{box-sizing:border-box;padding:10px;border:1px solid #aac3ba;border-radius:8px;font:inherit;color:inherit}
+button[type=submit]{background:#126651;color:white;font:inherit;margin-bottom:12px}
 </style>
-<header><b><a style="color:inherit" href="https://github.com/prudvireddy34/loan-preapproval-agents">@prudvireddy34</a></b><small>SYNTHETIC DEMO</small></header>
+<header><b>Mortgage lab</b><small>SIMULATION</small></header>
 <h1>Mortgage pre-approval</h1>
 <p>I built this demo to show how five agents assess a $320,000 loan on a $400,000 home. Try lowering the appraisal to $390,000 to see why the recommendation changes.</p>
-<main><section><form id="scenario"></form><button onclick="scenario.reset();render()">Reset example</button></section>
+<nav></nav><main><section><form id="scenario"></form><button id="reset">Reset example</button></section>
 <section aria-live="polite"><em>Sample recommendation</em><h2 id="decision"></h2><div id="checks"></div></section></main>
 <footer>Illustrative rules include $5,000 closing costs and three months of housing reserves. This browser simulation mirrors the AgentStack workflow. No data is submitted, no live credit checks run, and no loan is offered.</footer>
 <script>
+const borrower=location.pathname.includes('/apply/')
+const nav=document.querySelector('nav')
+if(borrower){
+ document.title='Mortgage estimate · Mortgage lab'
+ document.querySelector('h1').textContent='Check your mortgage estimate'
+ document.querySelector('p').textContent='Use sample figures in US dollars. Include taxes and insurance in monthly housing. Your entries stay in this browser and never trigger a credit inquiry.'
+ nav.innerHTML='<a href="../">Explore the slider demo</a>'
+}else{
+ nav.innerHTML='<a href="'+(location.pathname.includes('/docs/')?'../':'./')+'apply/">Try the borrower form →</a>'
+}
 const fields=[['Credit score',300,850,740,1],['Monthly gross income',2000,20000,10000,100],['Liquid assets',0,200000,102000,500],['Appraisal',300000,500000,410000,1000],['Monthly housing',1000,6000,2500,50],['Other monthly debt',0,5000,600,50]]
+if(borrower) fields.push(['Purchase price',1,0,400000],['Loan amount',1,0,320000])
 const money=n=>'$'+n.toLocaleString('en-US')
 fields.forEach(([name,min,max,value,step],i)=>{
+if(borrower){
+ const minimum=[300,1,0,1,1,0,1,1][i]
+ scenario.insertAdjacentHTML('beforeend','<label for="f'+i+'">'+name+'</label><input required type="number" id="f'+i+'" min="'+minimum+'" max="'+(i?1000000000:850)+'" step="1" value="'+value+'">')
+ return
+}
 scenario.insertAdjacentHTML('beforeend','<label for="f'+i+'">'+name+'<output></output></label><input type="range" id="f'+i+'" min="'+min+'" max="'+max+'" value="'+value+'" step="'+step+'">')
 })
 function render(){
-const [score,income,assets,value,housing,debt]=Array.from(document.querySelectorAll('input'),(el,i)=>{
+const [score,income,assets,value,housing,debt,price=400000,loan=320000]=Array.from(document.querySelectorAll('input'),(el,i)=>{
 const n=+el.value
-document.querySelectorAll('output')[i].value=i?money(n):n
+if(!borrower) document.querySelectorAll('output')[i].value=i?money(n):n
 return n})
-const cash=85000+3*housing,ltv=32000000/Math.min(value,400000),dti=100*(housing+debt)/income
-const rows=[['Credit',score+' · minimum 680',score>=680],['Income',money(income*12)+' annually',true],['Assets',money(cash)+' required',assets>=cash],['Property',ltv.toFixed(2)+'% LTV · max 80%',ltv<=80],['Risk',dti.toFixed(2)+'% DTI · max 43%',dti<=43]]
+const cash=price-loan+5000+3*housing,ltv=100*loan/Math.min(value,price),dti=100*(housing+debt)/income
+const rows=[['Credit',score+' · minimum 680',score>=680],['Income',money(income*12)+' annually',true],['Assets',money(cash)+' required',assets>=cash],['Loan-to-value',ltv.toFixed(2)+'% LTV · max 80%',ltv<=80],['Debt-to-income',dti.toFixed(2)+'% DTI · max 43%',dti<=43]]
 decision.textContent=rows.every(r=>r[2])?'Conditional pre-approval':'Manual review'
 checks.innerHTML=rows.map(([name,detail,ok])=>'<article><div><b>'+name+'</b><br>'+detail+'</div><em style="color:'+(ok?'#c4f39d':'#ffbe88')+'">'+(ok?'✓':'Review')+'</em></article>').join('')
 }
-scenario.oninput=render
-render()
+function clearResult(){
+ decision.textContent='Ready to check'
+ checks.textContent='Review the sample figures and select Check estimate to see how they compare with the example lending rules.'
+}
+document.getElementById('reset').onclick=()=>{
+ scenario.reset()
+ if(borrower) document.getElementById('f7').setCustomValidity('')
+ borrower?clearResult():render()
+}
+if(borrower){
+ const loanField=document.getElementById('f7')
+ scenario.insertAdjacentHTML('beforeend','<button type="submit">Check estimate</button>')
+ scenario.oninput=()=>{loanField.setCustomValidity('');clearResult()}
+ scenario.onsubmit=event=>{
+  event.preventDefault()
+  if(+loanField.value>+document.getElementById('f6').value){
+   loanField.setCustomValidity('Enter a loan amount at or below the purchase price.')
+   loanField.reportValidity()
+   return
+  }
+  render()
+  decision.parentElement.scrollIntoView({block:'nearest'})
+ }
+ clearResult()
+}else{
+ scenario.oninput=render
+ render()
+}
 </script></html>
