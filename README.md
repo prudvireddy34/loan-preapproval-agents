@@ -33,7 +33,3 @@ AgentStack loads the agent roster and task sequence from src/config. A custom Py
 |Risk|Divide proposed housing plus other monthly debt by gross monthly income. Require down payment, closing costs and housing reserves|
 
 Use example.json as the application schema. Amounts are USD. Supply full monthly housing including taxes, insurance and dues. Exclude proposed housing from other debt. The appraisal and monthly obligations are trusted inputs requiring independent verification. No automated valuation or debt retrieval is included. Calculations compare unrounded values against illustrative policy.json limits. Only the displayed figures are rounded.
-
-## GitHub Pages
-
-GitHub Pages publishes from the root of `main`. The slider demo and borrower form share `docs/index.html` through Jekyll. When changing the Python policy, update the JavaScript rules in that file too.
