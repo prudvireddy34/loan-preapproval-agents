@@ -4,9 +4,12 @@ I built this prototype to show how a mortgage application moves from financial v
 
 I used AgentStack to define the agents and their tasks, wrote Python adapters for Experian credit reports and Plaid payroll and balances, and added optional AgentOps tracing. I tested the integrations with mocked responses. Live provider access requires lender credentials.
 
-## Try the example
+## Try the demos
 
-Open [the interactive demo](https://prudvireddy34.github.io/loan-preapproval-agents/docs/) and lower the appraisal from $410,000 to $390,000. The loan stays at $320,000, but the loan-to-value ratio rises from 80% to 82.05%. That crosses the example policy’s 80% limit and sends the application to manual review.
+- **[Borrower website](https://prudvireddy34.github.io/loan-preapproval-agents/apply/)** — Select **Check estimate** with the sample figures to see **Conditional pre-approval**. Change the loan amount or purchase price and check again.
+- **[Interactive slider demo](https://prudvireddy34.github.io/loan-preapproval-agents/)** — Lower the appraisal from $410,000 to $390,000. With the loan fixed at $320,000, the loan-to-value ratio rises from 80% to 82.05%. The result changes instantly to **Manual review** because the example limit is 80%.
+
+Use sample figures only. Both demos calculate results in your browser without submitting your entries, running a credit check, or issuing a loan offer.
 
 ## Run the Python workflow
 
@@ -47,4 +50,4 @@ The demo recommendation is nonbinding. Missing consent blocks the workflow. Fail
 
 ## GitHub Pages
 
-GitHub Pages serves the main branch from the repository root. The homepage includes docs/index.html through Jekyll. Open docs/index.html locally for the same experience. The standalone simulation uses the example policy and synthetic slider values only. Update the JavaScript separately when changing the Python policy.
+GitHub Pages publishes from the root of `main`. The slider demo and borrower form share `docs/index.html` through Jekyll. When changing the Python policy, update the JavaScript rules in that file too.
